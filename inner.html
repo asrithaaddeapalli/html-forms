@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Outfit:wght@200;400;600;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0e0e11;
+      --bg-card: #16161a;
+      --fg: #ececf0;
+      --fg-muted: #72727e;
+      --accent: #e8a830;
+      --accent-glow: rgba(232, 168, 48, 0.25);
+      --accent-hover: #f0b840;
+      --border: #2a2a32;
+      --border-focus: #e8a830;
+      --error: #e85454;
+      --error-bg: rgba(232, 84, 84, 0.08);
+      --success: #34d399;
+      --success-bg: rgba(52, 211, 153, 0.08);
+      --input-bg: #1c1c22;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    html { font-size: 16px; }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated background */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .bg-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.4;
+      animation: blobFloat 12s ease-in-out infinite alternate;
+    }
+
+    .bg-blob--1 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+      top: -15%; left: -10%;
+      animation-duration: 14s;
+    }
+
+    .bg-blob--2 {
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, #e85454 0%, transparent 70%);
+      bottom: -10%; right: -8%;
+      animation-duration: 18s;
+      animation-direction: alternate-reverse;
+    }
+
+    .bg-blob--3 {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, #34d399 0%, transparent 70%);
+      top: 50%; left: 60%;
+      opacity: 0.2;
+      animation-duration: 16s;
+    }
+
+    @keyframes blobFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(30px, -40px) scale(1.05); }
+      66% { transform: translate(-20px, 20px) scale(0.95); }
+      100% { transform: translate(15px, -15px) scale(1.02); }
+    }
+
+    /* Grid noise overlay */
+    .bg-layer::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3Cpattern id='g' width='60' height='60' patternUnits='userSpaceOnUse'%3E%3Cpath d='M60 0H0v60' fill='none' stroke='%23ffffff' stroke-opacity='0.03' stroke-width='0.5'/%3E%3C/pattern%3E%3C/defs%3E%3Crect fill='url(%23g)' width='60' height='60'/%3E%3C/svg%3E");
+      opacity: 1;
+    }
+
+    /* Floating particles */
+    .particles {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .particle {
+      position: absolute;
+      width: 3px; height: 3px;
+      background: var(--accent);
+      border-radius: 50%;
+      opacity: 0;
+      animation: particleRise linear infinite;
+    }
+
+    @keyframes particleRise {
+      0% { opacity: 0; transform: translateY(0) scale(0); }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.1; }
+      100% { opacity: 0; transform: translateY(-100vh) scale(1); }
+    }
+
+    /* Main container */
+    .form-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 520px;
+      margin: 2rem 1rem;
+    }
+
+    /* Card */
+    .form-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.5rem 2.25rem 2rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow:
+        0 4px 24px rgba(0,0,0,0.3),
+        0 0 0 1px rgba(255,255,255,0.03) inset;
+      backdrop-filter: blur(12px);
+      animation: cardEnter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(30px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Accent line at top */
+    .form-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 2rem; right: 2rem;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      border-radius: 0 0 4px 4px;
+    }
+
+    /* Header */
+    .form-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .form-header .icon-ring {
+      width: 56px; height: 56px;
+      margin: 0 auto 1.25rem;
+      border-radius: 50%;
+      background: var(--accent-glow);
+      border: 1.5px solid rgba(232,168,48,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pulseRing 3s ease-in-out infinite;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow); }
+      50% { box-shadow: 0 0 0 10px transparent; }
+    }
+
+    .form-header .icon-ring i {
+      color: var(--accent);
+      font-size: 1.3rem;
+    }
+
+    .form-header h1 {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 1.85rem;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 0.5rem;
+    }
+
+    .form-header p {
+      color: var(--fg-muted);
+      font-size: 0.9rem;
+      font-weight: 300;
+      line-height: 1.5;
+    }
+
+    /* Form groups */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+      position: relative;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--fg-muted);
+      margin-bottom: 0.4rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+
+    .form-group.focused label {
+      color: var(--accent);
+    }
+
+    .form-group.has-error label {
+      color: var(--error);
+    }
+
+    .form-group.has-success label {
+      color: var(--success);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap i.field-icon {
+      position: absolute;
+      left: 14px;
+      font-size: 0.9rem;
+      color: var(--fg-muted);
+      transition: color 0.3s;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .form-group.focused .input-wrap i.field-icon { color: var(--accent); }
+    .form-group.has-error .input-wrap i.field-icon { color: var(--error); }
+    .form-group.has-success .input-wrap i.field-icon { color: var(--success); }
+
+    .input-wrap input,
+    .input-wrap select,
+    .input-wrap textarea {
+      width: 100%;
+      padding: 0.75rem 0.75rem 0.75rem 2.6rem;
+      background: var(--input-bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .input-wrap textarea {
+      resize: vertical;
+      min-height: 90px;
+      line-height: 1.5;
+    }
+
+    .input-wrap input::placeholder,
+    .input-wrap textarea::placeholder {
+      color: #4a4a56;
+    }
+
+    .input-wrap input:focus,
+    .input-wrap select:focus,
+    .input-wrap textarea:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+      background: #1f1f26;
+    }
+
+    .form-group.has-error .input-wrap input,
+    .form-group.has-error .input-wrap select,
+    .form-group.has-error .input-wrap textarea {
+      border-color: var(--error);
+      box-shadow: 0 0 0 3px rgba(232,84,84,0.12);
+    }
+
+    .form-group.has-success .input-wrap input,
+    .form-group.has-success .input-wrap select,
+    .form-group.has-success .input-wrap textarea {
+      border-color: var(--success);
+      box-shadow: 0 0 0 3px rgba(52,211,153,0.1);
+    }
+
+    /* Status icon on the right */
+    .input-wrap .status-icon {
+      position: absolute;
+      right: 12px;
+      font-size: 0.85rem;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+
+    .form-group.has-error .input-wrap .status-icon.icon-error,
+    .form-group.has-success .input-wrap .status-icon.icon-success {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .status-icon.icon-error { color: var(--error); }
+    .status-icon.icon-success { color: var(--success); }
+
+    /* Error message */
+    .field-message {
+      font-size: 0.78rem;
+      margin-top: 0.35rem;
+      min-height: 1.1rem;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+
+    .form-group.has-error .field-message.msg-error {
+      opacity: 1;
+      transform: translateY(0);
+      color: var(--error);
+    }
+
+    .form-group.has-success .field-message.msg-success {
+      opacity: 1;
+      transform: translateY(0);
+      color: var(--success);
+    }
+
+    /* Password toggle */
+    .toggle-password {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: var(--fg-muted);
+      cursor: pointer;
+      padding: 4px;
+      font-size: 0.9rem;
+      transition: color 0.2s;
+      z-index: 1;
+    }
+
+    .toggle-password:hover { color: var(--fg); }
+
+    .form-group.has-error .toggle-password,
+    .form-group.has-success .toggle-password {
+      display: none;
+    }
+
+    /* Password strength bar */
+    .strength-bar-wrap {
+      display: flex;
+      gap: 4px;
+      margin-top: 0.4rem;
+    }
+
+    .strength-bar-wrap .bar {
+      flex: 1;
+      height: 3px;
+      border-radius: 3px;
+      background: var(--border);
+      transition: background 0.4s;
+    }
+
+    .strength-label {
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+      color: var(--fg-muted);
+      transition: color 0.3s;
+    }
+
+    /* Select arrow */
+    .select-wrap::after {
+      content: '\f107';
+      font-family: 'Font Awesome 6 Free';
+      font-weight: 900;
+      position: absolute;
+      right: 14px;
+      color: var(--fg-muted);
+      pointer-events: none;
+      font-size: 0.85rem;
+    }
+
+    /* Checkbox / terms */
+    .checkbox-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      margin-bottom: 1.5rem;
+      cursor: pointer;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      display: none;
+    }
+
+    .custom-check {
+      width: 20px; height: 20px;
+      min-width: 20px;
+      border: 1.5px solid var(--border);
+      border-radius: 5px;
+      background: var(--input-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s;
+      margin-top: 1px;
+    }
+
+    .custom-check i {
+      font-size: 0.65rem;
+      color: var(--bg);
+      opacity: 0;
+      transform: scale(0);
+      transition: all 0.25s;
+    }
+
+    .checkbox-group input:checked + .custom-check {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .checkbox-group input:checked + .custom-check i {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .checkbox-group .check-text {
+      font-size: 0.85rem;
+      color: var(--fg-muted);
+      line-height: 1.4;
+    }
+
+    .checkbox-group .check-text a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s;
+    }
+
+    .checkbox-group .check-text a:hover {
+      border-bottom-color: var(--accent);
+    }
+
+    /* Submit button */
+    .btn-submit {
+      width: 100%;
+      padding: 0.9rem 1.5rem;
+      background: var(--accent);
+      color: var(--bg);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: 0.02em;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s, transform 0.15s, box-shadow 0.3s;
+    }
+
+    .btn-submit:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+
+    .btn-submit:active {
+      transform: scale(0.98);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-submit .btn-text { position: relative; z-index: 1; }
+
+    .btn-submit .btn-loader {
+      display: none;
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn-submit.loading .btn-text { display: none; }
+    .btn-submit.loading .btn-loader { display: inline-flex; align-items: center; gap: 0.5rem; }
+
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2.5px solid rgba(14,14,17,0.3);
+      border-top-color: var(--bg);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Ripple effect */
+    .btn-submit .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      transform: scale(0);
+      animation: ripple 0.6s linear;
+      pointer-events: none;
+    }
+
+    @keyframes ripple {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    /* Divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .divider span {
+      font-size: 0.78rem;
+      color: var(--fg-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* Social buttons */
+    .social-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .btn-social {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.7rem;
+      background: var(--input-bg);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--fg);
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: border-color 0.3s, background 0.3s, transform 0.15s;
+    }
+
+    .btn-social:hover {
+      border-color: var(--fg-muted);
+      background: #22222a;
+      transform: translateY(-1px);
+    }
+
+    .btn-social:active { transform: translateY(0) scale(0.97); }
+
+    /* Footer text */
+    .form-footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.85rem;
+      color: var(--fg-muted);
+    }
+
+    .form-footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s;
+    }
+
+    .form-footer a:hover { border-bottom-color: var(--accent); }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      top: 2rem;
+      right: 2rem;
+      z-index: 999;
+      padding: 1rem 1.5rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-family: 'Space Grotesk', sans-serif;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      transform: translateX(120%);
+      transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .toast.show { transform: translateX(0); }
+
+    .toast.toast-success {
+      background: #122b20;
+      border: 1px solid rgba(52,211,153,0.3);
+      color: var(--success);
+    }
+
+    .toast.toast-error {
+      background: #2b1215;
+      border: 1px solid rgba(232,84,84,0.3);
+      color: var(--error);
+    }
+
+    /* Responsive */
+    @media (max-width: 560px) {
+      .form-card { padding: 2rem 1.5rem 1.5rem; }
+      .form-row { grid-template-columns: 1fr; }
+      .form-header h1 { font-size: 1.5rem; }
+      .social-row { grid-template-columns: 1fr; }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Focus-visible */
+    .input-wrap input:focus-visible,
+    .input-wrap select:focus-visible,
+    .input-wrap textarea:focus-visible,
+    .btn-submit:focus-visible,
+    .btn-social:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated background -->
+  <div class="bg-layer" aria-hidden="true">
+    <div class="bg-blob bg-blob--1"></div>
+    <div class="bg-blob bg-blob--2"></div>
+    <div class="bg-blob bg-blob--3"></div>
+  </div>
+
+  <!-- Floating particles -->
+  <div class="particles" aria-hidden="true" id="particles"></div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="alert" aria-live="polite">
+    <i class="fa-solid fa-circle-check"></i>
+    <span id="toastMsg">Account created successfully!</span>
+  </div>
+
+  <!-- Form -->
+  <main class="form-wrapper">
+    <div class="form-card">
+      <header class="form-header">
+        <div class="icon-ring"><i class="fa-solid fa-user-plus"></i></div>
+        <h1>Create your account</h1>
+        <p>Join thousands of creators building something remarkable.</p>
+      </header>
+
+      <form id="signupForm" novalidate autocomplete="off">
+        <!-- Name row -->
+        <div class="form-row">
+          <div class="form-group" data-field="firstName">
+            <label for="firstName">First Name</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-user field-icon"></i>
+              <input type="text" id="firstName" placeholder="Jane" required>
+              <i class="fa-solid fa-circle-xmark status-icon icon-error"></i>
+              <i class="fa-solid fa-circle-check status-icon icon-success"></i>
+            </div>
+            <div class="field-message msg-error"></div>
+            <div class="field-message msg-success"></div>
+          </div>
+          <div class="form-group" data-field="lastName">
+            <label for="lastName">Last Name</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-user field-icon"></i>
+              <input type="text" id="lastName" placeholder="Doe" required>
+              <i class="fa-solid fa-circle-xmark status-icon icon-error"></i>
+              <i class="fa-solid fa-circle-check status-icon icon-success"></i>
+            </div>
+            <div class="field-message msg-error"></div>
+            <div class="field-message msg-success"></div>
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group" data-field="email">
+          <label for="email">Email Address</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-envelope field-icon"></i>
+            <input type="email" id="email" placeholder="jane@example.com" required>
+            <i class="fa-solid fa-circle-xmark status-icon icon-error"></i>
+            <i class="fa-solid fa-circle-check status-icon icon-success"></i>
+          </div>
+          <div class="field-message msg-error"></div>
+          <div class="field-message msg-success"></div>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group" data-field="password">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock field-icon"></i>
+            <input type="password" id="password" placeholder="Min 8 characters" required minlength="8">
+            <button type="button" class="toggle-password" aria-label="Toggle password visibility" data-target="password">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+            <i class="fa-solid fa-circle-xmark status-icon icon-error"></i>
+            <i class="fa-solid fa-circle-check status-icon icon-success"></i>
+          </div>
+          <div class="strength-bar-wrap">
+            <div class="bar" id="str1"></div>
+            <div class="bar" id="str2"></div>
+            <div class="bar" id="str3"></div>
+            <div class="bar" id="str4"></div>
+          </div>
+          <div class="strength-label" id="strengthLabel"></div>
+          <div class="field-message msg-error"></div>
+        </div>
+
+        <!-- Role select -->
+        <div class="form-group" data-field="role">
+          <label for="role">Your Role</label>
+          <div class="input-wrap select-wrap">
+            <i class="fa-solid fa-briefcase field-icon"></i>
+            <select id="role" required>
+              <option value="" disabled selected>Select a role</option>
+              <option value="designer">Designer</option>
+              <option value="developer">Developer</option>
+              <option value="pm">Product Manager</option>
+              <option value="founder">Founder</option>
+              <option value="other">Other</option>
+            </select>
+            <i class="fa-solid fa-circle-xmark status-icon icon-error"></i>
+            <i class="fa-solid fa-circle-check status-icon icon-success"></i>
+          </div>
+          <div class="field-message msg-error"></div>
+          <div class="field-message msg-success"></div>
+        </div>
+
+        <!-- Bio -->
+        <div class="form-group" data-field="bio">
+          <label for="bio">Short Bio <span style="font-weight:300;text-transform:none;letter-spacing:0">(optional)</span></label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-pen-fancy field-icon" style="top:14px;"></i>
+            <textarea id="bio" placeholder="Tell us a bit about yourself..." maxlength="200"></textarea>
+          </div>
+          <div style="text-align:right;font-size:0.75rem;color:var(--fg-muted);margin-top:0.2rem;">
+            <span id="bioCount">0</span>/200
+          </div>
+        </div>
+
+        <!-- Terms -->
+        <label class="checkbox-group" id="termsLabel">
+          <input type="checkbox" id="terms" required>
+          <span class="custom-check"><i class="fa-solid fa-check"></i></span>
+          <span class="check-text">I agree to the <a href="#" onclick="event.preventDefault()">Terms of Service</a> and <a href="#" onclick="event.preventDefault()">Privacy Policy</a></span>
+        </label>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-submit" id="submitBtn">
+          <span class="btn-text">Create Account</span>
+          <span class="btn-loader"><span class="spinner"></span> Creating...</span>
+        </button>
+      </form>
+
+      <div class="divider"><span>or sign up with</span></div>
+
+      <div class="social-row">
+        <button type="button" class="btn-social" aria-label="Sign up with Google" onclick="showToast('Google sign-up coming soon','error')">
+          <i class="fa-brands fa-google"></i>
+        </button>
+        <button type="button" class="btn-social" aria-label="Sign up with GitHub" onclick="showToast('GitHub sign-up coming soon','error')">
+          <i class="fa-brands fa-github"></i>
+        </button>
+        <button type="button" class="btn-social" aria-label="Sign up with Apple" onclick="showToast('Apple sign-up coming soon','error')">
+          <i class="fa-brands fa-apple"></i>
+        </button>
+      </div>
+
+      <footer class="form-footer">
+        Already have an account? <a href="#" onclick="event.preventDefault()">Sign in</a>
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    // === Particle generation ===
+    (function initParticles() {
+      const container = document.getElementById('particles');
+      const count = 20;
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        p.classList.add('particle');
+        p.style.left = Math.random() * 100 + '%';
+        p.style.bottom = '-5px';
+        p.style.width = p.style.height = (2 + Math.random() * 3) + 'px';
+        p.style.animationDuration = (8 + Math.random() * 14) + 's';
+        p.style.animationDelay = (Math.random() * 10) + 's';
+        p.style.opacity = '0';
+        container.appendChild(p);
+      }
+    })();
+
+    // === DOM references ===
+    const form = document.getElementById('signupForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toastMsg');
+    const bioField = document.getElementById('bio');
+    const bioCount = document.getElementById('bioCount');
+    const passwordField = document.getElementById('password');
+
+    // === Toast system ===
+    let toastTimer = null;
+    function showToast(msg, type = 'success') {
+      clearTimeout(toastTimer);
+      toast.className = 'toast toast-' + type;
+      toast.querySelector('i').className = type === 'success'
+        ? 'fa-solid fa-circle-check'
+        : 'fa-solid fa-circle-exclamation';
+      toastMsg.textContent = msg;
+      requestAnimationFrame(() => toast.classList.add('show'));
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    // === Focus / blur states ===
+    document.querySelectorAll('.form-group').forEach(group => {
+      const input = group.querySelector('input, select, textarea');
+      if (!input) return;
+      input.addEventListener('focus', () => group.classList.add('focused'));
+      input.addEventListener('blur', () => group.classList.remove('focused'));
+    });
+
+    // === Validation rules ===
+    const validators = {
+      firstName: v => {
+        if (!v.trim()) return 'First name is required';
+        if (v.trim().length < 2) return 'At least 2 characters';
+        return '';
+      },
+      lastName: v => {
+        if (!v.trim()) return 'Last name is required';
+        if (v.trim().length < 2) return 'At least 2 characters';
+        return '';
+      },
+      email: v => {
+        if (!v.trim()) return 'Email is required';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())) return 'Enter a valid email';
+        return '';
+      },
+      password: v => {
+        if (!v) return 'Password is required';
+        if (v.length < 8) return 'At least 8 characters';
+        return '';
+      },
+      role: v => {
+        if (!v) return 'Please select a role';
+        return '';
+      }
+    };
+
+    // Success messages
+    const successMsgs = {
+      firstName: 'Looks good',
+      lastName: 'Looks good',
+      email: 'Valid email',
+      password: '',
+      role: 'Nice choice'
+    };
+
+    // === Validate single field ===
+    function validateField(name) {
+      const group = document.querySelector(`[data-field="${name}"]`);
+      if (!group) return true;
+      const input = group.querySelector('input, select');
+      if (!input) return true;
+      const error = validators[name] ? validators[name](input.value) : '';
+      const errEl = group.querySelector('.msg-error');
+      const succEl = group.querySelector('.msg-success');
+
+      group.classList.remove('has-error', 'has-success');
+      if (errEl) errEl.textContent = '';
+      if (succEl) succEl.textContent = '';
+
+      if (error) {
+        group.classList.add('has-error');
+        if (errEl) errEl.textContent = error;
+        return false;
+      } else if (input.value.trim() || input.value) {
+        group.classList.add('has-success');
+        if (succEl && successMsgs[name]) succEl.textContent = successMsgs[name];
+      }
+      return true;
+    }
+
+    // === Real-time validation on blur ===
+    ['firstName', 'lastName', 'email', 'password', 'role'].forEach(name => {
+      const el = document.getElementById(name);
+      if (el) el.addEventListener('blur', () => validateField(name));
+    });
+
+    // === Password strength ===
+    passwordField.addEventListener('input', () => {
+      const val = passwordField.value;
+      let score = 0;
+      if (val.length >= 8) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+
+      const colors = ['var(--border)', 'var(--error)', '#f59e0b', '#e8a830', 'var(--success)'];
+      const labels = ['', 'Weak', 'Fair', 'Good', 'Strong'];
+      const labelColors = ['', 'var(--error)', '#f59e0b', 'var(--accent)', 'var(--success)'];
+
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById('str' + i).style.background = i <= score ? colors[score] : 'var(--border)';
+      }
+      const lbl = document.getElementById('strengthLabel');
+      lbl.textContent = val.length > 0 ? labels[score] : '';
+      lbl.style.color = labelColors[score] || 'var(--fg-muted)';
+
+      // Live validate if already interacted
+      const group = document.querySelector('[data-field="password"]');
+      if (group.classList.contains('has-error') || group.classList.contains('has-success')) {
+        validateField('password');
+      }
+    });
+
+    // === Bio character count ===
+    bioField.addEventListener('input', () => {
+      bioCount.textContent = bioField.value.length;
+      bioCount.style.color = bioField.value.length > 180 ? 'var(--error)' : 'var(--fg-muted)';
+    });
+
+    // === Toggle password visibility ===
+    document.querySelectorAll('.toggle-password').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.dataset.target);
+        const icon = btn.querySelector('i');
+        if (target.type === 'password') {
+          target.type = 'text';
+          icon.className = 'fa-solid fa-eye-slash';
+        } else {
+          target.type = 'password';
+          icon.className = 'fa-solid fa-eye';
+        }
+      });
+    });
+
+    // === Ripple effect on submit ===
+    submitBtn.addEventListener('mousedown', function(e) {
+      const rect = this.getBoundingClientRect();
+      const ripple = document.createElement('span');
+      ripple.classList.add('ripple');
+      const size = Math.max(rect.width, rect.height);
+      ripple.style.width = ripple.style.height = size + 'px';
+      ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+      ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+      this.appendChild(ripple);
+      ripple.addEventListener('animationend', () => ripple.remove());
+    });
+
+    // === Form submit ===
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Validate all fields
+      const fields = ['firstName', 'lastName', 'email', 'password', 'role'];
+      let allValid = true;
+      fields.forEach(f => {
+        if (!validateField(f)) allValid = false;
+      });
+
+      // Check terms
+      const termsChecked = document.getElementById('terms').checked;
+      if (!termsChecked) {
+        showToast('Please accept the Terms of Service', 'error');
+        return;
+      }
+
+      if (!allValid) {
+        showToast('Please fix the errors above', 'error');
+        // Focus first error
+        const firstErr = document.querySelector('.form-group.has-error input, .form-group.has-error select');
+        if (firstErr) firstErr.focus();
+        return;
+      }
+
+      // Simulate loading
+      submitBtn.classList.add('loading');
+      submitBtn.disabled = true;
+
+      await new Promise(r => setTimeout(r, 1800));
+
+      submitBtn.classList.remove('loading');
+      submitBtn.disabled = false;
+
+      // Gather data
+      const data = {
+        firstName: document.getElementById('firstName').value.trim(),
+        lastName: document.getElementById('lastName').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        role: document.getElementById('role').value,
+        bio: bioField.value.trim()
+      };
+
+      console.log('Account created:', data);
+      showToast(`Welcome aboard, ${data.firstName}!`, 'success');
+
+      // Reset form after short delay
+      setTimeout(() => {
+        form.reset();
+        document.querySelectorAll('.form-group').forEach(g => g.classList.remove('has-error', 'has-success'));
+        document.querySelectorAll('.field-message').forEach(m => m.textContent = '');
+        for (let i = 1; i <= 4; i++) document.getElementById('str' + i).style.background = 'var(--border)';
+        document.getElementById('strengthLabel').textContent = '';
+        bioCount.textContent = '0';
+      }, 600);
+    });
+  </script>
+</body>
+</html>
